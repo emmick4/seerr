@@ -13,6 +13,7 @@ import type {
   TmdbKeywordSearchResponse,
   TmdbLanguage,
   TmdbMovieDetails,
+  TmdbMovieReleaseResult,
   TmdbNetwork,
   TmdbPersonCombinedCredits,
   TmdbPersonDetails,
@@ -23,6 +24,7 @@ import type {
   TmdbSearchTvResponse,
   TmdbSeasonWithEpisodes,
   TmdbTvDetails,
+  TmdbTvRatingResult,
   TmdbUpcomingMoviesResponse,
   TmdbWatchProviderDetails,
   TmdbWatchProviderRegion,
@@ -405,6 +407,55 @@ class TheMovieDb extends ExternalAPI implements TvShowProvider {
       throw new Error(`[TMDB] Failed to fetch TV show details: ${e.message}`, {
         cause: e,
       });
+    }
+  };
+
+  // Lightweight, heavily-cached certification lookups used for per-user maturity
+  // rating enforcement. Far cheaper than fetching full movie/tv details when we
+  // only need the certification to filter discover/search results.
+  public getMovieReleaseDates = async ({
+    movieId,
+  }: {
+    movieId: number;
+  }): Promise<TmdbMovieReleaseResult> => {
+    try {
+      const data = await this.get<TmdbMovieReleaseResult>(
+        `/movie/${movieId}/release_dates`,
+        {},
+        604800
+      );
+
+      return data;
+    } catch (e) {
+      throw new Error(
+        `[TMDB] Failed to fetch movie release dates: ${e.message}`,
+        {
+          cause: e,
+        }
+      );
+    }
+  };
+
+  public getTvContentRatings = async ({
+    tvId,
+  }: {
+    tvId: number;
+  }): Promise<TmdbTvRatingResult> => {
+    try {
+      const data = await this.get<TmdbTvRatingResult>(
+        `/tv/${tvId}/content_ratings`,
+        {},
+        604800
+      );
+
+      return data;
+    } catch (e) {
+      throw new Error(
+        `[TMDB] Failed to fetch TV content ratings: ${e.message}`,
+        {
+          cause: e,
+        }
+      );
     }
   };
 

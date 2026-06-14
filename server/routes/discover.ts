@@ -13,6 +13,7 @@ import type {
 } from '@server/interfaces/api/discoverInterfaces';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
+import { ratingCapResultFilter } from '@server/middleware/ratingFilter';
 import { mapProductionCompany } from '@server/models/Movie';
 import {
   mapCollectionResult,
@@ -59,6 +60,9 @@ export const createTmdbWithBlocklistSettings = (): TheMovieDb => {
 };
 
 const discoverRoutes = Router();
+
+// Enforce per-user maturity rating caps on all discover result lists.
+discoverRoutes.use(ratingCapResultFilter);
 
 const QueryFilterOptions = z.object({
   page: z.coerce.string().optional(),
